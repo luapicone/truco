@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anotador de Truco</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --nos: #22c55e;
+      --ellos: #ef4444;
+      --accent: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .teams {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .team {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .team h2 {
+      margin: 0 0 12px;
+      font-size: 1.8rem;
+    }
+
+    .team.nos h2 { color: var(--nos); }
+    .team.ellos h2 { color: var(--ellos); }
+
+    .score {
+      font-size: 5rem;
+      font-weight: bold;
+      margin: 10px 0 20px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+
+    .nos button { background: var(--nos); color: #052e16; }
+    .ellos button { background: var(--ellos); color: white; }
+
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .controls button {
+      background: var(--accent);
+      color: #1f2937;
+    }
+
+    .winner {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      min-height: 28px;
+    }
+
+    @media (max-width: 700px) {
+      .teams { grid-template-columns: 1fr; }
+      .score { font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <h1>Anotador de Truco</h1>
+    <div class="subtitle">Primero en llegar a 30 gana</div>
+
+    <div class="teams">
+      <div class="team nos">
+        <h2>Nos</h2>
+        <div id="score-nos" class="score">0</div>
+        <div class="buttons">
+          <button onclick="addPoints('nos', 1)">+1</button>
+          <button onclick="addPoints('nos', 2)">+2</button>
+          <button onclick="addPoints('nos', 3)">+3</button>
+          <button onclick="addPoints('nos', -1)">-1</button>
+        </div>
+      </div>
+
+      <div class="team ellos">
+        <h2>Ellos</h2>
+        <div id="score-ellos" class="score">0</div>
+        <div class="buttons">
+          <button onclick="addPoints('ellos', 1)">+1</button>
+          <button onclick="addPoints('ellos', 2)">+2</button>
+          <button onclick="addPoints('ellos', 3)">+3</button>
+          <button onclick="addPoints('ellos', -1)">-1</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button onclick="newGame()">Reiniciar partida</button>
+    </div>
+
+    <div id="winner" class="winner"></div>
+  </div>
+
+  <script>
+    const scores = { nos: 0, ellos: 0 };
+    const maxPoints = 30;
+
+    function addPoints(team, points) {
+      scores[team] = Math.max(0, scores[team] + points);
+      render();
+    }
+
+    function render() {
+      document.getElementById('score-nos').textContent = scores.nos;
+      document.getElementById('score-ellos').textContent = scores.ellos;
+
+      const winner = document.getElementById('winner');
+      if (scores.nos >= maxPoints && scores.nos > scores.ellos) {
+        winner.textContent = '🏆 Ganamos nosotros';
+      } else if (scores.ellos >= maxPoints && scores.ellos > scores.nos) {
+        winner.textContent = '🏆 Ganaron ellos';
+      } else {
+        winner.textContent = '';
+      }
+    }
+
+    function newGame() {
+      scores.nos = 0;
+      scores.ellos = 0;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
